@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN" id="htmlRoot">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网络设计 Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.29.2/cytoscape.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ── Header ─────────────────────────────────────────── -->
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">🌐</span>
+      <span class="logo-text"><span data-i18n="logoText">网络设计</span> <span class="logo-accent">Agent</span></span>
+    </div>
+    <div class="header-right">
+      <div class="header-tags">
+        <span class="tag">LangGraph</span>
+        <span class="tag">Langfuse</span>
+        <span class="tag">EVE-NG</span>
+        <span class="tag">Ollama</span>
+      </div>
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">EN</button>
+    </div>
+  </div>
+</header>
+
+<!-- ── Input Panel ────────────────────────────────────── -->
+<section class="input-section" id="inputSection">
+  <div class="input-card">
+    <h2 class="input-title" data-i18n="inputTitle">描述你的网络需求</h2>
+    <p class="input-subtitle" data-i18n="inputSubtitle">Agent 将自动分析需求、设计拓扑、生成配置并验证连通性</p>
+    <textarea
+      id="requirement"
+      class="requirement-input"
+      data-i18n-placeholder="inputPlaceholder"
+      placeholder="例如：设计一个三层园区网，核心层两台路由器运行OSPF，汇聚层两台交换机，接入层四台交换机，支持VLAN划分..."></textarea>
+    <div class="input-actions">
+      <div class="examples">
+        <span class="example-label" data-i18n="exampleLabel">快速示例：</span>
+        <button class="example-btn" onclick="setExample(0)" data-i18n="example0">两路由器OSPF互通</button>
+        <button class="example-btn" onclick="setExample(1)" data-i18n="example1">三层园区网</button>
+        <button class="example-btn" onclick="setExample(2)" data-i18n="example2">双栈BGP边界</button>
+      </div>
+      <button id="runBtn" class="run-btn" onclick="startRun()">
+        <span class="run-icon">▶</span> <span data-i18n="runBtn">开始设计</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Progress Panel ─────────────────────────────────── -->
+<section class="progress-section hidden" id="progressSection">
+  <div class="progress-header">
+    <div class="progress-title-row">
+      <div class="progress-title">
+        <span class="spinner" id="spinner"></span>
+        <span id="progressTitle">Agent 运行中...</span>
+      </div>
+      <button id="stopBtn" class="stop-btn hidden" onclick="stopRun()">
+        <span>■</span> <span data-i18n="stopBtn">停止</span>
+      </button>
+    </div>
+    <div class="pipeline" id="pipeline">
+      <div class="pipe-step" id="step-analyze" data-i18n="stepAnalyze">需求分析</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step" id="step-design" data-i18n="stepDesign">拓扑设计</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step" id="step-build" data-i18n="stepBuild">建拓扑</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step" id="step-config" data-i18n="stepConfig">生成配置</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step" id="step-test" data-i18n="stepTest">连通测试</div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step" id="step-explain" data-i18n="stepExplain">生成报告</div>
+    </div>
+  </div>
+  <div class="log-box" id="logBox"></div>
+</section>
+
+<!-- ── Result Panel ───────────────────────────────────── -->
+<section class="result-section hidden" id="resultSection">
+  <div class="result-grid">
+
+    <!-- Left: Topology -->
+    <div class="result-panel topo-panel">
+      <div class="panel-header">
+        <span class="panel-icon">🗺️</span>
+        <span data-i18n="panelTopo">网络拓扑</span>
+        <button class="topo-fit-btn" onclick="fitTopology()">Reset</button>
+        <button class="stop-lab-btn" id="stopLabBtn" onclick="stopLab()">Stop Lab</button>
+      </div>
+      <div id="cy" class="cytoscape-container"></div>
+    </div>
+
+    <!-- Center: Configs -->
+    <div class="result-panel config-panel">
+      <div class="panel-header">
+        <span class="panel-icon">⚙️</span>
+        <span data-i18n="panelConfig">设备配置</span>
+      </div>
+      <div class="config-tabs" id="configTabs"></div>
+      <pre class="config-view" id="configView"></pre>
+    </div>
+
+    <!-- Right: Tests + Explanation -->
+    <div class="result-panel report-panel">
+      <div class="panel-header">
+        <span class="panel-icon">📋</span>
+        <span data-i18n="panelReport">测试结果 & 解释</span>
+      </div>
+      <div class="test-results" id="testResults"></div>
+      <div class="explanation" id="explanation"></div>
+    </div>
+
+  </div>
+</section>
+
+<script>
+  (function(){
+    var s = document.createElement('script');
+    s.src = '/static/app.js?v=' + Date.now();
+    document.body.appendChild(s);
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+You are an expert network architect. Analyze the following network design requirement and extract structured information.
+
+OUTPUT MUST BE VALID JSON ONLY. No markdown, no explanation, no backticks. Start with {{ and end with }}.
+
+Schema:
+{{
+  "devices": [
+    {{
+      "name": "R1",
+      "role": "core-router | distribution-switch | access-switch | firewall | server",
+      "os_type": "cisco_ios | frr | mikrotik | linux",
+      "count": 1
+    }}
+  ],
+  "protocols": ["ospf", "bgp", "stp", "vlan", ...],
+  "subnets": [
+    {{
+      "name": "Management",
+      "cidr": "192.168.1.0/24",
+      "purpose": "device management"
+    }}
+  ],
+  "constraints": ["no single point of failure", "IPv4 only", ...],
+  "topology_type": "star | ring | mesh | hierarchical | point-to-point",
+  "summary": "One sentence summary of the design"
+}}
+
+User requirement:
+{requirement}

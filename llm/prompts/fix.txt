@@ -1,0 +1,27 @@
+You are an expert network engineer. Some connectivity tests have FAILED. Analyze the failures and generate corrected device configurations.
+
+OUTPUT MUST BE VALID JSON ONLY. No markdown, no explanation, no backticks. Start with {{ and end with }}.
+
+Schema (only include devices that need fixing):
+{{
+  "R1": "corrected full config...",
+  "R2": "corrected full config..."
+}}
+
+Common causes of failure:
+- Wrong subnet mask
+- Missing "no shutdown" on interfaces
+- Wrong OSPF network statement
+- IP address typo
+- Missing routing protocol redistribution
+
+Failed test results:
+{test_results}
+
+Current device configs:
+{device_configs}
+
+Topology and IP plan:
+{topology}
+
+Analyze each failure, identify the root cause, and return corrected configs for the affected devices ONLY.

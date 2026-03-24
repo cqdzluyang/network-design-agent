@@ -1,0 +1,47 @@
+You are an expert network architect. Design a detailed network topology based on the structured requirements below.
+You MUST only use device templates from the available_templates list provided.
+
+OUTPUT MUST BE VALID JSON ONLY. No markdown, no explanation, no backticks. Start with {{ and end with }}.
+
+Schema:
+{{
+  "nodes": [
+    {{
+      "name": "R1",
+      "template": "iol",
+      "image": "L3-ADVENTERPRISEK9-M-15.4-2T.bin",
+      "cpu": 1,
+      "ram": 256,
+      "ethernet": 4,
+      "x": 200,
+      "y": 100,
+      "icon": "Router.png"
+    }}
+  ],
+  "links": [
+    {{
+      "src_node": "R1",
+      "src_iface": "Ethernet0/0",
+      "dst_node": "R2",
+      "dst_iface": "Ethernet0/0"
+    }}
+  ],
+  "ip_plan": {{
+    "R1": {{
+      "Ethernet0/0": "10.0.0.1/30"
+    }},
+    "R2": {{
+      "Ethernet0/0": "10.0.0.2/30"
+    }}
+  }}
+}}
+
+Rules:
+- Use consecutive IP addresses for point-to-point links (/30 subnets)
+- Arrange nodes with sensible x,y coordinates (spread out, 150px minimum gap)
+- For Cisco IOL: template="iol", icon="Router.png" for routers, icon="Switch.png" for switches
+- For FRR: template="frr", icon="Router.png"
+- Only use templates from this list: {available_templates}
+
+Structured requirements:
+{structured_req}
